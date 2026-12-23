@@ -27,7 +27,6 @@
    {k:'sor',i:'out',l:'Autorisation de sortie / suppression administrative',tg:null,run:function(){rights('sortir')}},
    {k:'jou',i:'journal',l:'Opérations par agent',tg:null,run:function(){journal()}}]},
   {t:'Paramètres et configuration',items:[
-   {k:'fam',i:'tree',l:'Familles et types de matériel',tg:'#fam',run:function(){go('#fam')}},
    {k:'doc',i:'file',l:'Documents justificatifs',tg:'#docs',run:function(){go('#docs')}},
    {k:'gen',i:'gear',l:'Paramètres généraux du parc',admin:true,tg:null,run:function(){general()}}]}];
  function css(){var s=document.createElement('style');s.id='sb_css';s.textContent=
