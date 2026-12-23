@@ -1,0 +1,31 @@
+PARC MATERIEL SOMAGEC - APPLICATION COMPLETE (Vercel)
+=====================================================
+
+Contenu : connexion admin / agents, "Gerer les acces" (creation d'agents),
+ajout / modification / suppression d'engins, collage depuis Excel, exports,
+donnees partagees en direct (mise a jour automatique toutes les 30 s).
+
+INSTALLATION (une seule fois, ~5 minutes)
+1. Allez sur https://vercel.com/new (compte ateliersomagec@gmail.com)
+   et glissez-deposez CE DOSSIER (le dossier decompresse). Cliquez Deploy.
+2. Dans le projet Vercel : onglet "Storage" -> Marketplace -> "Upstash Redis"
+   (plan Free) -> connecter au projet (tous environnements).
+   Les variables KV_REST_API_URL et KV_REST_API_TOKEN sont ajoutees seules.
+3. Onglet "Deployments" -> "Redeploy" le dernier deploiement.
+4. Ouvrez l'adresse du site (xxx.vercel.app) et connectez-vous.
+   Au premier appel, les donnees (ajouts, modifications, acces agents)
+   sont chargees automatiquement dans la base.
+
+CONNEXION ADMIN
+- Identifiant : FDYOUSSEF
+- Mot de passe : Somagec2026   (a changer ensuite dans "Gerer les acces")
+  Pour en definir un nouveau : Settings -> Environment Variables ->
+  ADMIN_PASSWORD (6 caracteres minimum) -> Redeploy. (Optionnel : ADMIN_LOGIN)
+
+A SAVOIR
+- Documents justificatifs (PDF/JPG/PNG, 8 Mo max) : inclus, stockes dans la base.
+- Historique des modifications par engin (bouton "Historique", versions numerotees).
+- Le lien est public : seule la connexion protege les donnees. Changez les
+  mots de passe agents (fournis avec les donnees initiales).
+- Plan gratuit Upstash : environ 10 000 commandes/jour ; avec beaucoup
+  d'agents connectes en permanence la limite peut etre atteinte.
