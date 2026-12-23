@@ -97,6 +97,46 @@
    var s=$('srt');if(s)s.scrollIntoView({behavior:'smooth',block:'start'});
   }catch(x){msg('Sortie impossible : '+((x&&x.message)||'erreur')+(x&&x.code?' ('+x.code+')':''),1);ok.disabled=false}
   finally{busy=false}}
+ /* ---------- reprise des sorties de l'ancienne application (administrateur) ---------- */
+ var IMP0=['PHC156;04/12/2026;Réforme du matériel;04/12/2026 15:25','PHC57;23/11/2026;Réforme du matériel;04/12/2026 15:28','PHC74;23/11/2026;Réforme du matériel;04/12/2026 15:27','PHC108;23/11/2026;Réforme du matériel;04/12/2026 15:26','PHC111;23/11/2026;Réforme du matériel;04/12/2026 15:26','PHC113;23/11/2026;Réforme du matériel;04/12/2026 15:25','PHC175;23/11/2026;Réforme du matériel;04/12/2026 15:24','PHC178;23/11/2026;Réforme du matériel;04/12/2026 15:23','PHC180;23/11/2026;Réforme du matériel;04/12/2026 15:23','PHC182;23/11/2026;Réforme du matériel;04/12/2026 15:21','PHC188;23/11/2026;Mise à la ferraille;04/12/2026 15:19'].join('\n');
+ function pdate(s){var m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(s||'').trim());return m?m[3]+'-'+m[2]+'-'+m[1]:''}
+ function pts(s){var m=/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?$/.exec(String(s||'').trim());return m?new Date(+m[3],+m[2]-1,+m[1],+(m[4]||12),+(m[5]||0)).getTime():0}
+ function impPlan(txt){var out=[],seen={};
+  String(txt||'').split(/\r?\n/).forEach(function(l){l=l.trim();if(!l)return;var p=l.split(/\s*[;\t]\s*/),code=(p[0]||'').toUpperCase(),date=pdate(p[1]),mot=(p[2]||'').trim(),t=pts(p[3])||Date.now();
+   var r={code:code,date:date,motif:mot,t:t,ok:false,why:''};out.push(r);
+   if(!code||!date){r.why='ligne illisible (format : code;date de sortie;motif;date et heure de saisie)';return}
+   if(MOTIFS.indexOf(mot)<0){r.why='motif inconnu';return}
+   if(seen[code]){r.why='en double dans la liste';return}seen[code]=1;
+   var e=(typeof E!=='undefined'?E:[]).filter(function(x){return String(x.u[0]||'').toUpperCase()===code})[0];
+   if(!e){var already=recs().filter(function(x){return String(x.code).toUpperCase()===code&&x.status==='sorti'})[0];r.why=already?'déjà sorti du parc':'code introuvable parmi les matériels actifs';return}
+   var id=sid(fk(e.u));if(SM[id]&&SM[id].status==='sorti'){r.why='déjà sorti du parc';return}
+   r.e=e;r.ok=true});
+  return out}
+ function imp(){if(!admin())return;var d=dlg();
+  d.innerHTML='<h3>Reprendre des sorties de l\'ancienne application</h3><p style="font-size:.9rem">Une ligne par matériel : <b>code;date de sortie;motif;date et heure de saisie</b>. La liste ci-dessous contient les 11 matériels sortis de l\'ancienne application. Seuls les matériels actifs et pas encore sortis sont enregistrés ; rien d\'autre n\'est modifié. Une copie des archives actuelles est téléchargée avant l\'enregistrement.</p>'+
+   '<textarea id="si_t" rows="12" style="width:100%;box-sizing:border-box;font:13px ui-monospace,monospace"></textarea><div id="si_p" style="max-height:30vh;overflow:auto;font-size:.88rem;margin:8px 0"></div><div class="srt-msg" id="si_m"></div>'+
+   '<div class="srt-bt"><button type="button" class="srt-p" id="si_chk">Vérifier la liste</button><button type="button" class="srt-p r" id="si_go" disabled>Enregistrer les sorties</button><button type="button" class="srt-p g" id="si_x">Fermer</button></div>';
+  var $s=function(i){return d.querySelector('#'+i)},plan=[];$s('si_t').value=IMP0;
+  function chk(){plan=impPlan($s('si_t').value);var n=plan.filter(function(r){return r.ok}).length;
+   $s('si_p').innerHTML='<table style="width:100%;border-collapse:collapse"><tbody>'+plan.map(function(r){return'<tr><td style="padding:3px 6px;border-bottom:1px solid #e0e5f2"><b>'+e2(r.code)+'</b></td><td style="padding:3px 6px;border-bottom:1px solid #e0e5f2">'+e2(frd(r.date))+'</td><td style="padding:3px 6px;border-bottom:1px solid #e0e5f2">'+e2(r.motif)+'</td><td style="padding:3px 6px;border-bottom:1px solid #e0e5f2;color:'+(r.ok?'#15803d':'#b42318')+'">'+(r.ok?'à enregistrer':e2(r.why))+'</td></tr>'}).join('')+'</tbody></table>';
+   $s('si_m').textContent=n+' sortie(s) à enregistrer sur '+plan.length+' ligne(s).';$s('si_go').disabled=!n}
+  $s('si_chk').onclick=chk;$s('si_t').oninput=function(){$s('si_go').disabled=true};$s('si_x').onclick=function(){d.close()};
+  $s('si_go').onclick=async function(){var todo=plan.filter(function(r){return r.ok});if(!todo.length)return;
+   if(!confirm('Enregistrer '+todo.length+' sortie(s) définitive(s) ?'))return;
+   var b=$s('si_go'),m=$s('si_m');b.disabled=true;
+   try{var bk=new Blob([JSON.stringify({ts:Date.now(),sorties:SM},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(bk);a.download='Sauvegarde_archives_avant_reprise_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove()}catch(x){}
+   try{var db=await window.claude.use('db');if(!db)throw new Error('Base de données indisponible.');var n=0;
+    for(var i=0;i<todo.length;i++){var r=todo[i],e=r.e,u=e.u,o=e.o,v=e.v||{},key=fk(u),id=sid(key);
+     if(SM[id]&&SM[id].status==='sorti')continue;
+     var des=((o.c||'')+' '+(o.m||'')+' '+(v.t||'')).replace(/\s+/g,' ').trim(),now=Date.now();
+     var rec={k:key,status:'sorti',code:u[0]||'',des:des,immat:u[4]||'',serie:u[1]||'',dom:o.d||'',fam:o.c||'',typ:tl(o),modele:v.t||'',marque:o.m||'',
+      motif:r.motif,date:r.date,annee:Number(r.date.slice(0,4)),prix:null,acheteur:'',obs:'Reprise de l\'ancienne application',docId:null,aid:null,docName:'',by:'Administrateur',ts:r.t,
+      snap:{u:JSON.parse(JSON.stringify(u)),o:{d:o.d,c:o.c,m:o.m,f:o.f||'',l:o.l||'',brand:!!o.brand},v:{t:v.t||'',mq:v.mq||'',i:v.i||[]}},
+      hist:[{ts:r.t,by:'Administrateur',a:'Sortie définitive : '+r.motif+' (date de sortie '+frd(r.date)+')'},{ts:now,by:who(),a:'Reprise de la sortie depuis l\'ancienne application'}]};
+     m.textContent='Enregistrement '+(i+1)+' / '+todo.length+'…';await db.doc('sorties/'+id).set(rec);SM[id]=rec;n++}
+    if(typeof applyAdded==='function')applyAdded();renderArch();chk();m.textContent=n+' sortie(s) enregistrée(s). Vous pouvez fermer cette fenêtre.'}
+   catch(x){m.textContent='Enregistrement interrompu : '+((x&&x.message)||'erreur');m.className='srt-msg err';b.disabled=false}};
+  chk();d.showModal()}
  /* ---------- rubrique Matériels sortis / Archives ---------- */
  function recs(){return Object.keys(SM).map(function(k){return SM[k]})}
  function view(){var c=($('srt_c').value||'').trim().toLowerCase(),f=$('srt_f').value,t=$('srt_t').value,m=$('srt_m').value,d1=$('srt_d1').value,d2=$('srt_d2').value,y=$('srt_y').value,st=$('srt_s').value;
@@ -106,14 +146,14 @@
   var s=document.createElement('section');s.className='sec';s.id='srt';
   s.innerHTML='<div class="in"><h2>Matériels sortis / Archives <small id="srt_n"></small></h2><p class="rc-leg" style="font-size:.92rem;line-height:1.5;margin:6px 0 12px">Matériels sortis définitivement du parc (vente, ferraille, réforme…). Leurs informations, documents et historique sont conservés ; ils n\'apparaissent plus dans les listes actives ni dans les affectations. <span id="srt_who"></span></p>'+
    '<div class="srt-tb"><input id="srt_c" type="search" placeholder="Code, désignation, matricule, série…"><select id="srt_f"></select><select id="srt_t"></select><select id="srt_m"></select><input id="srt_d1" type="date" title="Date de sortie : du"><input id="srt_d2" type="date" title="Date de sortie : au"><select id="srt_y"></select><select id="srt_s"><option value="sorti">Matériels sortis</option><option value="re">Réintégrés</option><option value="all">Tous</option></select><button type="button" class="srt-p g" id="srt_r">Réinitialiser</button></div>'+
-   '<div class="srt-tb"><button type="button" class="srt-p" id="srt_pdf">Exporter en PDF</button><button type="button" class="srt-p" id="srt_xls">Exporter en Excel</button><span id="srt_m2"></span></div><div class="srt-sumr" id="srt_sum"></div>'+
+   '<div class="srt-tb"><button type="button" class="srt-p" id="srt_pdf">Exporter en PDF</button><button type="button" class="srt-p" id="srt_xls">Exporter en Excel</button><button type="button" class="srt-p g" id="srt_imp" hidden>Reprendre des sorties de l\'ancienne application…</button><span id="srt_m2"></span></div><div class="srt-sumr" id="srt_sum"></div>'+
    '<div class="dwrap" style="overflow:auto"><table class="srt-t"><thead><tr><th>Code</th><th>Désignation</th><th>Famille</th><th>Type</th><th>Matricule</th><th>N° de série</th><th>Date de sortie</th><th>Motif</th><th>Prix de vente</th><th>Acheteur / bénéficiaire</th><th>Saisi par</th><th></th></tr></thead><tbody id="srt_b"></tbody></table></div></div>';
   a.parentNode.insertBefore(s,a.nextSibling);
   ['srt_c'].forEach(function(i){$(i).addEventListener('input',draw)});
   ['srt_f','srt_t','srt_m','srt_d1','srt_d2','srt_y','srt_s'].forEach(function(i){$(i).addEventListener('change',function(){if(i==='srt_f')$('srt_t').value='';fill();draw()})});
   $('srt_r').onclick=function(){['srt_c','srt_f','srt_t','srt_m','srt_d1','srt_d2','srt_y'].forEach(function(i){$(i).value=''});$('srt_s').value='sorti';fill();draw()};
   $('srt_b').addEventListener('click',function(ev){var b=ev.target.closest('[data-sd]');if(b)openDetail(b.getAttribute('data-sd'))});
-  $('srt_pdf').onclick=pdf;$('srt_xls').onclick=xls;return true}
+  $('srt_pdf').onclick=pdf;$('srt_xls').onclick=xls;$('srt_imp').hidden=!admin();$('srt_imp').onclick=imp;return true}
  function fill(){var R=recs(),f=$('srt_f').value,t=$('srt_t').value,m=$('srt_m').value,y=$('srt_y').value;
   var fs=[],ts_=[],ys=[];R.forEach(function(r){if(fs.indexOf(r.fam)<0)fs.push(r.fam);if((!f||r.fam===f)&&ts_.indexOf(r.typ)<0)ts_.push(r.typ);if(ys.indexOf(String(r.annee))<0)ys.push(String(r.annee))});
   fs.sort(fc);ts_.sort(fc);ys.sort().reverse();
