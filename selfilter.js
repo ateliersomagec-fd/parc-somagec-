@@ -106,8 +106,11 @@
   if(typeof E==='undefined'||!E||!E.length)return;
   if(!document.getElementById('sf_css')){var st=document.createElement('style');st.id='sf_css';st.textContent=CSS;document.head.appendChild(st)}
   var el;
+  if(!done.fam&&(el=$('fm_cards'))){done.fam=mount('fam','Engins par famille',function(h){el.parentNode.insertBefore(h,el)},function(e){var d=$('fm_d').value,f=$('fm_f').value,t=$('fm_t').value,cs=window.__famCodes||[];return(!d||e.o.d===d)&&(!f||e.o.c===f)&&(!t||tl(e.o)===t)&&(!cs.length||cs.indexOf(String(e.u[0]||''))>=0)},function(){if(typeof window.famDraw==='function'&&done.fam)window.famDraw()})}
   if(!done.exp&&(el=document.querySelector('.xbar'))){done.exp=mount('exp','Export du parc',function(h){el.parentNode.insertBefore(h,el.nextSibling)},function(e){var v=$('x_scope').value;return!v||v==='all'||(v.indexOf('d:')===0?e.o.d===v.slice(2):e.o.c===v.slice(2))},null)}
   if(!done.vb&&(el=$('vdtools'))){done.vb=mount('vb',"Valeur d'achat par categorie",function(h){el.parentNode.insertBefore(h,el.nextSibling)},function(e){var c=$('vd_sel')&&$('vd_sel').value;return!c||e.o.c===c},null)}
-  if(done.exp&&done.vb)clearInterval(timer)}
+  if(!done.clf&&(el=$('clf_sum'))){done.clf=mount('clf','Classification du parc materiel',function(h){el.parentNode.insertBefore(h,el)},null,function(){var q=$('clf_q');if(q&&done.clf)q.dispatchEvent(new Event('input'))})}
+  if(!done.rcp&&(el=$('rc_tot'))){done.rcp=mount('rcp','Etat recapitulatif des engins',function(h){el.parentNode.insertBefore(h,el)},null,function(){var q=$('rc_d');if(q&&done.rcp)q.dispatchEvent(new Event('input'))})}
+  if(done.fam&&done.exp&&done.vb&&done.clf&&done.rcp)clearInterval(timer)}
  var timer=setInterval(tryMount,500);
 })();

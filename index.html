@@ -250,12 +250,38 @@ tr.nr td{background:color-mix(in srgb,#dc2626 10%,var(--surface))}
 
 .brandrow{display:flex;gap:18px;align-items:center;min-width:0}.logo{background:#fff;padding:6px;flex:none;width:110px;height:auto;max-width:28vw;box-shadow:0 2px 10px rgba(0,0,0,.18)}.brandrow>div{min-width:0}
 .lglogo{display:block;margin:0 auto 12px;width:150px;max-width:60%;height:auto}
+.famsec{padding-block:20px 6px}
+.fbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.fbar select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);padding:9px 10px;min-width:0;max-width:100%}
+.fbar .gap{flex:1}
+.fpr{font:inherit;font-weight:800;letter-spacing:.06em;background:#1d4ed8;color:#fff;border:0;padding:12px 28px;cursor:pointer;font-size:1.02rem}
+.fpd{font:inherit;font-weight:700;background:#dc2626;color:#fff;border:0;padding:12px 20px;cursor:pointer}
+.fpr:hover{background:#1e40af}.fpd:hover{background:#b91c1c}
+.fcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,2fr);gap:10px;margin-bottom:14px}
+.fcard{background:var(--surface);border:1px solid var(--line);padding:12px 14px;display:grid;gap:4px;align-content:start;min-width:0}
+.fcard small{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:.7rem;font-weight:700}
+.fcard b{font-family:var(--f-d);font-size:2.2rem;line-height:1}
+.frow{display:grid;grid-template-columns:minmax(80px,140px) 1fr 52px;gap:8px;align-items:center;font-size:.8rem}
+.frow i{display:block;height:8px;background:color-mix(in srgb,var(--h) 18%,var(--line));position:relative}
+.frow i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--h)}
+.frow b{font-size:.85rem;text-align:right;font-family:var(--f-b)}
+@media(max-width:900px){.fcards{grid-template-columns:repeat(3,minmax(0,1fr))}.fcard.wide{grid-column:1/-1}}
+@media(max-width:560px){.fcards{grid-template-columns:1fr 1fr}}
+details.fd,details.ff,details.ft{border:1px solid var(--line);background:var(--surface);margin-bottom:6px}
+details.fd{border-left:6px solid var(--h);margin-bottom:10px}
 details summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px}
 details summary::-webkit-details-marker{display:none}
 details summary::before{content:"▸";margin-right:8px;color:var(--muted);transition:transform .15s}
 details[open]>summary::before{transform:rotate(90deg)}
 details summary>b,details summary>span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+details.fd>summary{font-family:var(--f-d);font-size:1.25rem;text-transform:uppercase;letter-spacing:.03em}
 details summary>span:last-child{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.ffs{padding:0 10px 8px}.fts{padding:0 10px 8px}
+details.ft summary>b{flex:none;font-size:1rem}
+.fsub{display:flex;justify-content:space-between;padding:6px 14px;background:color-mix(in srgb,var(--line) 45%,var(--surface));font-weight:700;font-size:.9rem}
+.fsub.d{background:color-mix(in srgb,var(--h,#1d4ed8) 14%,var(--surface))}
+.ftot{display:flex;justify-content:space-between;padding:12px 16px;background:#14213d;color:#fff;font-weight:800;letter-spacing:.06em;font-size:1.1rem}
+details.ft .dwrap{padding:0 10px 10px}
 .pill.new{background:#16a34a}.pill.mod{background:#2563eb}
 .ed{font:inherit;font-size:.85rem;font-weight:600;background:#2563eb;color:#fff;border:0;padding:7px 12px;cursor:pointer}
 .vb{display:grid;gap:4px;max-height:480px;overflow-y:auto;background:var(--surface);border:1px solid var(--line);padding:10px 12px}
@@ -414,6 +440,12 @@ td.r,th.r{text-align:right}
 </div></header>
 <main class="in">
  <section class="sec"><h2>Domaines <small>cliquez pour filtrer</small></h2><div class="tiles" id="tiles"></div></section>
+ <section class="sec famsec" id="fam"><div class="in"><h2>Engins par famille <small>domaine · famille · type · liste des engins</small></h2>
+ <div class="fbar"><select id="fm_d" aria-label="Domaine"></select><select id="fm_f" aria-label="Famille"></select><select id="fm_t" aria-label="Type"></select><button type="button" class="ghost" id="fm_reset">Réinitialiser</button><span class="gap"></span><button type="button" class="fpr" id="fm_print">IMPRIMER</button><button type="button" class="fpd" id="fm_pdf">Exporter en PDF</button></div>
+ <p id="fm_msg" class="addst" role="status"></p>
+ <div class="fcards" id="fm_cards"></div>
+ <div id="fm_tree"></div>
+ </div></section>
  <section class="sec"><h2>Valeur d'achat par catégorie <small id="vbt"></small></h2><div class="vb" id="vb"></div></section>
  <section class="sec"><h2>Catalogue</h2></section>
  <div class="bar">
@@ -708,7 +740,7 @@ if(SES.role!=='admin'&&!NOTIFY){el.hidden=true;return}
 }
 $('nb_v').onclick=()=>{NEWMODE=true;$('q').value='';render();document.querySelector('.bar').scrollIntoView({behavior:'smooth',block:'start'})};
 $('nb_x').onclick=()=>{seenSet(Date.now());$('nb').hidden=true};
-function applyAdded(){const live=ADDED_N!==null&&ADDED.length>ADDED_N;ADDED_N=ADDED.length;D=merge();recompute();render();banner(live);}
+function applyAdded(){const live=ADDED_N!==null&&ADDED.length>ADDED_N;ADDED_N=ADDED.length;D=merge();recompute();render();banner(live);try{famDraw()}catch(e){}}
 function histOf(code){const q=N(code||'');const r=[...ADDED,...EDITS].find(x=>N(x.code||'')===q);return r&&Array.isArray(r.hist)?r.hist:[]}
 const HF={f_code:'code',f_m:'marque',f_t:'type',f_s:'n° de série',f_d:'date d\'achat',f_v:'valeur',f_im:'immatriculation',f_ca:'carte grise',f_cap:'capacité',f_cv:'puissance',f_nm:'n° moteur',f_mm:'marque moteur',f_tm:'modèle moteur',f_fo:'fournisseur',addc:'catégorie'};
 let INIT=null;
@@ -1009,6 +1041,149 @@ function TOOLS(){
 })();
 recompute();render();
 initAdd();TOOLS();
+FAMS();
+function FAMS(){
+ const OPEN=new Set();let INIT=false;
+ const tl=o=>o.brand?o.m:(o.f+(o.m?' · '+o.m:''));
+ const capN=c=>{const m=/(\d+(?:[.,]\d+)?)\s*([A-Za-z]*)/.exec(String(c||''));if(!m)return Infinity;let n=parseFloat(m[1].replace(',','.'));const u=m[2].toUpperCase();if(u==='T'||u==='TONNES')n*=1000;return n};
+ const byCap=(a,b)=>capN(a)-capN(b)||0;
+ const sp=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+ const sp2=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+ const fl=()=>({d:$('fm_d').value,f:$('fm_f').value,t:$('fm_t').value});
+ function tree(F){
+  const T={};
+  E.forEach(e=>{const o=e.o,ty=tl(o);
+   if(F.d&&o.d!==F.d)return;if(F.f&&o.c!==F.f)return;if(F.t&&ty!==F.t)return;
+   const D=T[o.d]=T[o.d]||{},C=D[o.c]=D[o.c]||{};(C[ty]=C[ty]||[]).push(e)});
+  return T;
+ }
+ const sortedDoms=T=>Object.keys(T).sort((a,b)=>doms.indexOf(a)-doms.indexOf(b));
+ const sortedFams=D=>Object.keys(D).sort((a,b)=>a.localeCompare(b,'fr'));
+ const minCap=l=>Math.min(...l.map(e=>capN(e.u[6])));
+ const sortedTypes=C=>Object.keys(C).sort((a,b)=>{const x=minCap(C[a]),y=minCap(C[b]);return (x===y?0:x===Infinity?1:y===Infinity?-1:x-y)||C[b].length-C[a].length||a.localeCompare(b,'fr',{numeric:true})});
+ const cnt=C=>Object.values(C).reduce((a,l)=>a+l.length,0);
+ const cntD=D=>Object.values(D).reduce((a,C)=>a+cnt(C),0);
+ function stats(T){let tot=0,nf2=0,nt=0;const by=[];sortedDoms(T).forEach(d=>{const n=cntD(T[d]);tot+=n;by.push([d,n]);Object.values(T[d]).forEach(C=>{nf2++;nt+=Object.keys(C).length})});return{tot,nf:nf2,nt,by}}
+ function fillSel(){
+  const F=fl(),all=E;
+  const ds=doms.slice();
+  const fs=[...new Set(all.filter(e=>!F.d||e.o.d===F.d).map(e=>e.o.c))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const ts=[...new Set(all.filter(e=>(!F.d||e.o.d===F.d)&&(!F.f||e.o.c===F.f)).map(e=>tl(e.o)))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
+  const set=(id,lab,arr,cur)=>{$(id).innerHTML=`<option value="">${lab}</option>`+arr.map(x=>`<option>${esc(x)}</option>`).join('');$(id).value=arr.includes(cur)?cur:''};
+  set('fm_d','Tous les domaines',ds,F.d);
+  const F2=fl();
+  set('fm_f','Toutes les familles',[...new Set(all.filter(e=>!F2.d||e.o.d===F2.d).map(e=>e.o.c))].sort((a,b)=>a.localeCompare(b,'fr')),F.f);
+  const F3=fl();
+  set('fm_t','Tous les types',[...new Set(all.filter(e=>(!F3.d||e.o.d===F3.d)&&(!F3.f||e.o.c===F3.f)).map(e=>tl(e.o)))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})),F.t);
+ }
+ function unitTable(l){
+  l=l.slice().sort((a,b)=>{const x=capN(a.u[6]),y=capN(b.u[6]);return (x===y?0:x===Infinity?1:y===Infinity?-1:x-y)||String(a.v.t).localeCompare(String(b.v.t),'fr',{numeric:true})||String(a.u[0]).localeCompare(String(b.u[0]),'fr',{numeric:true})});
+  return `<div class="dwrap"><table class="dt2"><thead><tr><th>Code</th><th>Modèle</th><th>Capacité</th><th>N° de série</th><th>Date d'achat</th><th>Valeur d'achat</th><th></th></tr></thead><tbody>${l.map(e=>{const u=e.u,k=uKey(u)||('c:'+u[0]);return `<tr><td><b>${esc(u[0]||'—')}</b></td><td>${esc(e.v.t||'—')}</td><td>${esc(u[6]||'—')}</td><td>${esc(u[1]||'—')}</td><td>${esc(u[2]||'—')}</td><td>${u[3]==null?'—':mny(u[3])+' DH'}</td><td><button type="button" class="ed sm" data-dk="${esc(k)}" data-dl="${esc(u[0]||'')}">Documents<span class="dbadge" data-dn="${esc(k)}" hidden></span></button></td></tr>`}).join('')}</tbody></table></div>`;
+ }
+ function draw(){
+  if(typeof E==='undefined'||!E.length)return;
+  fillSel();
+  const F=fl(),T=tree(F),S=stats(T);
+  if(!INIT){INIT=true;doms.forEach(d=>OPEN.add('d:'+d))}
+  const mx=Math.max(1,...S.by.map(x=>x[1]));
+  $('fm_cards').innerHTML=`<div class="fcard"><small>Engins</small><b>${sp(S.tot)}</b></div><div class="fcard"><small>Familles</small><b>${S.nf}</b></div><div class="fcard"><small>Types</small><b>${S.nt}</b></div><div class="fcard wide"><small>Répartition par domaine</small>${S.by.map(([d,n])=>`<div class="frow"><span>${esc(d)}</span><i style="--w:${n/mx*100}%;--h:${col[d]}"></i><b>${sp(n)}</b></div>`).join('')||'—'}</div>`;
+  const tree2=sortedDoms(T).map(d=>{const D=T[d],nd=cntD(D),fs=sortedFams(D);
+   return `<details class="fd" data-o="d:${esc(d)}"${OPEN.has('d:'+d)?' open':''} style="--h:${col[d]}"><summary><b>${esc(d)}</b><span>${sp(nd)} engin${nd>1?'s':''} · ${fs.length} famille${fs.length>1?'s':''}</span></summary>
+   <div class="ffs">${fs.map(c=>{const C=D[c],nc=cnt(C),ts=sortedTypes(C),kf='f:'+d+'|'+c;
+    return `<details class="ff" data-o="${esc(kf)}"${OPEN.has(kf)?' open':''}><summary><b>${esc(c)}</b><span>${sp(nc)} engin${nc>1?'s':''} · ${ts.length} type${ts.length>1?'s':''}</span></summary>
+    <div class="fts">${ts.map(t=>{const kt='t:'+d+'|'+c+'|'+t;return `<details class="ft" data-o="${esc(kt)}"${OPEN.has(kt)?' open':''}><summary><span>${esc(t)}</span><b>${sp(C[t].length)}</b></summary>${OPEN.has(kt)?unitTable(C[t]):'<div class="lz" data-lz="'+esc(kt)+'"></div>'}</details>`}).join('')}
+    <div class="fsub">Sous-total ${esc(c)}<b>${sp(nc)}</b></div></div></details>`}).join('')}
+   <div class="fsub d">Sous-total ${esc(d)}<b>${sp(nd)}</b></div></div></details>`}).join('');
+  $('fm_tree').innerHTML=(tree2||'<p class="addst">Aucun engin pour cette sélection.</p>')+(S.tot?`<div class="ftot">TOTAL GÉNÉRAL<b>${sp(S.tot)}</b></div>`:'');
+  $('fm_tree')._T=T;
+ }
+ window.famDraw=draw;
+ // ouverture : mémorisation + liste détaillée à la demande
+ $('fm_tree').addEventListener('toggle',ev=>{const d=ev.target;if(!d.dataset||!d.dataset.o)return;
+  if(d.open)OPEN.add(d.dataset.o);else OPEN.delete(d.dataset.o);
+  if(d.open&&d.classList.contains('ft')){const lz=d.querySelector('.lz');if(lz){const [dd,c,t]=d.dataset.o.slice(2).split('|');const T=$('fm_tree')._T;const l=T&&T[dd]&&T[dd][c]&&T[dd][c][t];if(l)lz.outerHTML=unitTable(l)}}
+ },true);
+ ['fm_d','fm_f','fm_t'].forEach(id=>$(id).addEventListener('change',()=>{if(id==='fm_d'){$('fm_f').value='';$('fm_t').value=''}if(id==='fm_f')$('fm_t').value='';draw()}));
+ $('fm_reset').onclick=()=>{$('fm_d').value='';$('fm_f').value='';$('fm_t').value='';draw()};
+ $('tiles').addEventListener('click',()=>setTimeout(()=>{if(dom&&[...$('fm_d').options].some(o=>o.value===dom)){$('fm_d').value=dom;$('fm_f').value='';$('fm_t').value=''}else if(!dom){$('fm_d').value='';$('fm_f').value='';$('fm_t').value=''}draw()},0));
+ // ----- données du rapport (recalculées au moment de l'édition)
+ function report(){
+  const F=fl(),T=tree(F),S=stats(T),rows=[];
+  sortedDoms(T).forEach(d=>{const D=T[d];rows.push({k:'dom',d});
+   sortedFams(D).forEach(c=>{const C=D[c];let fi=0;sortedTypes(C).forEach(t=>{const g={};C[t].forEach(e=>{const m=e.v.t||'',cp=e.u[6]||'',k=m+'\u0001'+cp;(g[k]=g[k]||{m,cp,n:0}).n++});
+    const gl=Object.values(g).sort((a,b)=>{const x=capN(a.cp),y=capN(b.cp);return (x===y?0:x===Infinity?1:y===Infinity?-1:x-y)||a.m.localeCompare(b.m,'fr',{numeric:true})||b.n-a.n});
+    gl.forEach((x,i)=>rows.push({k:'row',d,c:fi++?'':c,t:i?'':t+(gl.length>1?' ('+C[t].length+')':''),m:x.m,cp:x.cp,n:x.n}))});rows.push({k:'sf',c,n:cnt(C)})});
+   rows.push({k:'sd',d,n:cntD(D)})});
+  return{F,S,rows};
+ }
+ const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return{iso:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),fr:p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' à '+p(d.getHours())+':'+p(d.getMinutes())}};
+ const slug=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'parc';
+ const scopeTxt=F=>[F.d?'Domaine : '+F.d:'Tous les domaines',F.f?'Famille : '+F.f:'',F.t?'Type : '+F.t:''].filter(Boolean);
+ async function save(name,data){const dl=await DLP;if(!dl){fmsg("L'enregistrement de fichiers n'est pas disponible ici.",'err');return false}
+  try{await dl.save({filename:name,data});fmsg('Fichier prêt : '+name,'ok');return true}catch(e){fmsg(e&&e.code==='declined'?'Enregistrement annulé.':'Enregistrement impossible, réessayez.','err');return false}}
+ const fmsg=(m,c)=>say($('fm_msg'),m,c);
+ $('fm_print').onclick=async()=>{
+  const {F,S,rows}=report();if(!S.tot){fmsg('Rien à imprimer pour cette sélection.','err');return}
+  const st=stamp(),e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const body=rows.map(r=>r.k==='dom'?`<tr class="dm"><td colspan="5">${e(r.d)}</td></tr>`:r.k==='row'?`<tr><td class="fa">${e(r.c)}</td><td class="ty">${e(r.t)}</td><td>${e(r.m)}</td><td>${e(r.cp)}</td><td class="n">${sp(r.n)}</td></tr>`:r.k==='sf'?`<tr class="sf"><td colspan="4">Sous-total famille : ${e(r.c)}</td><td class="n">${sp(r.n)}</td></tr>`:`<tr class="sd"><td colspan="4">Sous-total domaine : ${e(r.d)}</td><td class="n">${sp(r.n)}</td></tr>`).join('');
+  const html=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>État récapitulatif des engins par famille et par type</title><style>
+@page{size:A4 portrait;margin:16mm 14mm 18mm;@bottom-center{content:"Parc SOMAGEC · Page " counter(page) " / " counter(pages);font:9pt Arial,sans-serif;color:#444}}
+*{box-sizing:border-box}body{font:10.5pt Arial,Helvetica,sans-serif;color:#111;margin:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1d4ed8;padding-bottom:6px;margin-bottom:10px}.hd b{font-size:18pt;letter-spacing:.04em}.hd span{font-size:9.5pt;color:#444}
+h1{font-size:13pt;text-align:center;margin:10px 0 6px;text-transform:uppercase}
+.meta{border:1px solid #999;padding:6px 10px;margin-bottom:10px;font-size:10pt;line-height:1.5}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid #777;padding:4px 8px}th{background:#dbe5fb;text-align:left}thead{display:table-header-group}tr{break-inside:avoid}
+td.n,th.n{text-align:right;width:62px;font-variant-numeric:tabular-nums}td.fa{width:24%;font-weight:700}td.ty{width:22%;font-weight:600}table{font-size:9.5pt}
+tr.dm td{background:#1d4ed8;color:#fff;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+tr.sf td{background:#eef2fb;font-weight:700}tr.sd td{background:#c9d6f5;font-weight:800}
+tr.tot td{background:#111;color:#fff;font-weight:800;font-size:11.5pt}
+.sg{display:flex;gap:16px;margin-top:22px;break-inside:avoid}.sg div{flex:1;border:1px solid #777;height:90px;padding:6px 8px;font-size:9.5pt}
+@media screen{body{padding:12px 16px;max-width:210mm;margin:0 auto}.pb{display:block;margin:0 0 12px;padding:8px 16px;background:#1d4ed8;color:#fff;border:0;font-size:12pt;font-weight:700;cursor:pointer}}
+@media print{.pb{display:none}}
+</style></head><body><button class="pb" onclick="window.print()">Imprimer ou enregistrer en PDF</button>
+<div class="hd"><b>PARC SOMAGEC</b><span>FDILI YOUSSEF</span></div>
+<h1>État récapitulatif des engins par famille et par type</h1>
+<div class="meta"><div>Édité le ${e(st.fr)}</div>${scopeTxt(F).map(x=>'<div>'+e(x)+'</div>').join('')}</div>
+<table><thead><tr><th>Famille</th><th>Type d'engin</th><th>Modèle</th><th>Capacité</th><th class="n">Nombre</th></tr></thead><tbody>${body}<tr class="tot"><td colspan="4">TOTAL GÉNÉRAL DES ENGINS</td><td class="n">${sp(S.tot)}</td></tr></tbody></table>
+<div class="sg"><div>Établi par<br><small>Nom, date et signature</small></div><div>Validé par<br><small>Nom, date et signature</small></div></div>
+<script>addEventListener('load',()=>setTimeout(()=>print(),400))<\/script></body></html>`;
+  await save('Etat_engins_par_famille_'+slug(F.d||'tous-domaines')+(F.f?'_'+slug(F.f):'')+'_'+st.iso+'_imprimable.html',html);
+ };
+ $('fm_pdf').onclick=async()=>{
+  const {F,S,rows}=report();if(!S.tot){fmsg('Rien à exporter pour cette sélection.','err');return}
+  const J=window.jspdf&&window.jspdf.jsPDF;if(!J){fmsg("L'export PDF n'est pas disponible (bibliothèque non chargée). Utilisez IMPRIMER.",'err');return}
+  $('fm_pdf').disabled=true;
+  try{
+   const st=stamp(),doc=new J({unit:'mm',format:'a4',orientation:'portrait'});
+   doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('PARC SOMAGEC',14,16);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text('FDILI YOUSSEF',196,16,{align:'right'});
+   doc.setDrawColor(29,78,216);doc.setLineWidth(.9);doc.line(14,19,196,19);
+   doc.setFont('helvetica','bold');doc.setFontSize(12.5);doc.text('ÉTAT RÉCAPITULATIF DES ENGINS PAR FAMILLE ET PAR TYPE',105,28,{align:'center'});
+   doc.setFont('helvetica','normal');doc.setFontSize(10);let y=36;
+   [ 'Édité le '+st.fr,...scopeTxt(F)].forEach(t=>{doc.text(t,14,y);y+=5});
+   const body=[],kinds=[];
+   rows.forEach(r=>{if(r.k==='dom'){body.push([{content:r.d.toUpperCase(),colSpan:5}]);kinds.push('dom')}else if(r.k==='row'){body.push([r.c,r.t,r.m,r.cp,sp2(r.n)]);kinds.push('row')}else if(r.k==='sf'){body.push([{content:'Sous-total famille : '+r.c,colSpan:4},sp2(r.n)]);kinds.push('sf')}else{body.push([{content:'Sous-total domaine : '+r.d,colSpan:4},sp2(r.n)]);kinds.push('sd')}});
+   body.push([{content:'TOTAL GÉNÉRAL DES ENGINS',colSpan:4},sp2(S.tot)]);kinds.push('tot');
+   doc.autoTable({startY:y+1,head:[['Famille',"Type d'engin",'Modèle','Capacité','Nombre']],body,theme:'grid',margin:{left:14,right:14,bottom:20},
+    styles:{font:'helvetica',fontSize:9,cellPadding:1.8,lineColor:[120,120,120],lineWidth:.2,textColor:[17,17,17]},
+    headStyles:{fillColor:[219,229,251],textColor:[17,17,17],fontStyle:'bold'},
+    columnStyles:{0:{cellWidth:42,fontStyle:'bold'},1:{cellWidth:42,fontStyle:'bold'},2:{cellWidth:50},3:{cellWidth:28},4:{cellWidth:20,halign:'right'}},
+    didParseCell:d=>{if(d.section!=='body')return;const k=kinds[d.row.index];
+     if(k==='dom'){d.cell.styles.fillColor=[29,78,216];d.cell.styles.textColor=[255,255,255];d.cell.styles.fontStyle='bold'}
+     else if(k==='sf'){d.cell.styles.fillColor=[238,242,251];d.cell.styles.fontStyle='bold'}
+     else if(k==='sd'){d.cell.styles.fillColor=[201,214,245];d.cell.styles.fontStyle='bold'}
+     else if(k==='tot'){d.cell.styles.fillColor=[17,17,17];d.cell.styles.textColor=[255,255,255];d.cell.styles.fontStyle='bold';d.cell.styles.fontSize=10.5}
+     if(d.column.index===4||(d.cell.colSpan>1&&d.column.index===0&&false))d.cell.styles.halign='right'}});
+   let fy=doc.lastAutoTable.finalY+10;if(fy>240){doc.addPage();fy=20}
+   doc.setFontSize(9.5);doc.setDrawColor(120,120,120);doc.setLineWidth(.2);
+   doc.rect(14,fy,88,30);doc.text('Établi par',16,fy+5);doc.setFontSize(8);doc.text('Nom, date et signature',16,fy+9);
+   doc.setFontSize(9.5);doc.rect(108,fy,88,30);doc.text('Validé par',110,fy+5);doc.setFontSize(8);doc.text('Nom, date et signature',110,fy+9);
+   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8.5);doc.setTextColor(80);doc.text('Parc SOMAGEC · Page '+i+' / '+n,105,290,{align:'center'})}
+   await save('Etat_engins_par_famille_'+slug(F.d||'tous-domaines')+(F.f?'_'+slug(F.f):'')+'_'+st.iso+'.pdf',doc.output('arraybuffer'));
+  }catch(e){fmsg('Export PDF impossible, réessayez.','err')}
+  finally{$('fm_pdf').disabled=false}
+ };
+ draw();
+}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-hc]');if(!b)return;
  const code=b.dataset.hc,h=histOf(code);let dlg=document.getElementById('hdlg');
  if(!dlg){dlg=document.createElement('dialog');dlg.id='hdlg';dlg.style.cssText='max-width:560px;width:92vw;border:1px solid #ccc;border-radius:12px;padding:18px;font:inherit';document.body.appendChild(dlg)}

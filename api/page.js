@@ -3,7 +3,7 @@ const P = require('../patches.json');
 function patch(h) {
   P.forEach(p => { const i = h.indexOf(p[0]); if (i >= 0) h = h.slice(0, i) + p[1] + h.slice(i + p[0].length); });
   const k = h.lastIndexOf('</body>');
-  if (k >= 0 && !h.includes('src="/detail.js"')) h = h.slice(0, k) + '<script src="/eye.js"></script><script src="/detail.js"></script><script src="/selfilter.js"></script><script src="/sortie.js"></script><script src="/sidebar.js"></script>' + h.slice(k);
+  if (k >= 0 && !h.includes('src="/detail.js"')) h = h.slice(0, k) + '<script src="/eye.js"></script><script src="/detail.js"></script><script src="/famfilter.js"></script><script src="/selfilter.js"></script><script src="/sortie.js"></script><script src="/sidebar.js"></script>' + h.slice(k);
   return h;
 }
 module.exports = async (req, res) => {
