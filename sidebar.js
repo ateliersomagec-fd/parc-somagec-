@@ -15,6 +15,7 @@
  var MENU=[
   {t:'Gestion du matériel',items:[
    {k:'cons',i:'list',l:'Consultation du parc',tg:'.bar',run:function(){go('.bar')&&$('q')&&setTimeout(function(){$('q').focus({preventScroll:true})},500)}},
+   {k:'rcp',i:'tree',l:'État récapitulatif des engins',tg:'#rcp',run:function(){if(!go('#rcp'))toast('État récapitulatif indisponible pour le moment.')}},
    {k:'add',i:'plus',l:'Ajouter un matériel',perm:'ajouter',tg:'#addrow',run:function(){var b=$('addb');if(!b)return;go('#addrow');if($('addp').hidden)b.click()}},
    {k:'mod',i:'edit',l:'Modifier un matériel',perm:'modifier',tg:null,run:function(){go('.bar');if($('q'))setTimeout(function(){$('q').focus({preventScroll:true})},500);toast('Recherchez le matériel par son code, puis cliquez sur « Modifier » dans sa fiche.')}},
    {k:'out',i:'out',l:'Sortie du matériel',perm:'sortir',tg:null,run:function(){pick('Sortie du matériel','Saisissez le code du matériel à sortir du parc (vente, ferraille, réforme…).','Continuer vers la sortie',function(c){if(!window.__sortieOpen||!window.__sortieOpen(c))return'Code introuvable parmi les matériels actifs.'})}},
