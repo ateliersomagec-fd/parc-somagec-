@@ -23,9 +23,7 @@
   '<button type="button" class="rc-b g" id="rc_reset">Réinitialiser les filtres</button></div>'+
   '<div class="rc-tb"><button type="button" class="rc-b" id="rc_xls">Exporter Excel</button><button type="button" class="rc-b" id="rc_pdf">Exporter PDF</button><button type="button" class="rc-b g" id="rc_print">Imprimer</button><span class="rc-m" id="rc_m"></span></div>'+
   '<div class="rc-tot" id="rc_tot"></div><div class="rc-sum" id="rc_sum"></div>'+
-  '<div class="rc-adm" id="rc_bulk" hidden><b>Appliquer aux engins filtrés :</b> <input id="rc_bh" list="rc_hl" placeholder="Chantier d\'affectation"><datalist id="rc_hl"></datalist><select id="rc_be"></select><button type="button" class="rc-b" id="rc_apply">Appliquer</button></div>'+
-  '<h3 class="rc-h3">Détail des engins</h3><div class="dwrap"><table class="rc-t"><thead><tr><th>Famille</th><th>Type</th><th>Code matériel</th><th>Désignation</th><th>Chantier d\'affectation</th><th>État actuel</th></tr></thead><tbody id="rc_b"></tbody></table></div>'+
-  '<p class="rc-more"><button type="button" class="rc-b g" id="rc_more" hidden>Afficher plus</button></p></div>';
+  '<div class="rc-adm" id="rc_bulk" hidden><b>Appliquer aux engins filtrés :</b> <input id="rc_bh" list="rc_hl" placeholder="Chantier d\'affectation"><datalist id="rc_hl"></datalist><select id="rc_be"></select><button type="button" class="rc-b" id="rc_apply">Appliquer</button></div></div>';
   fam.parentNode.insertBefore(sec,fam.nextSibling);
   var st=document.createElement('style');st.textContent='.rc-leg{font-size:.92rem;line-height:1.5;margin:6px 0 12px}.rc-tb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}.rc-tb select,.rc-tb input,.rc-adm input,.rc-adm select{padding:9px 10px;border:1px solid #9aa7c4;border-radius:9px;font:inherit;max-width:100%}.rc-b{padding:9px 14px;border:0;border-radius:9px;background:#1d4ed8;color:#fff;font:inherit;font-weight:700;cursor:pointer}.rc-b.g{background:#e6ebf7;color:#1d2a52}.rc-m{font-size:.9rem}.rc-tot{font-size:1.05rem;font-weight:800;margin:6px 0}.rc-sum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.rc-sum span{background:#eef2fb;border-radius:999px;padding:5px 12px;font-size:.9rem}.rc-sum b{margin-left:4px}.rc-adm{margin:0 0 12px;padding:10px;border:1px dashed #1d4ed8;border-radius:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rc-h3{margin:16px 0 6px;font-size:1rem}.rc-t{width:100%;border-collapse:collapse;font-size:.9rem}.rc-t th,.rc-t td{border-bottom:1px solid #d5dbea;padding:6px 8px;text-align:left}.rc-t th{background:#dbe5fb}.rc-t .n{text-align:right}.rc-t td.n{font-variant-numeric:tabular-nums}.rc-t tr.tt td{font-weight:800;background:#eef2fb}.rc-t select,.rc-t input{padding:4px 6px;border:1px solid #9aa7c4;border-radius:6px;font:inherit;max-width:180px}';
   document.head.appendChild(st);
@@ -56,9 +54,8 @@
    $('rc_n').textContent=(v.length===n?nf(n):nf(v.length)+' / '+nf(n))+' engins';
    $('rc_tot').textContent='Nombre total d\'engins correspondant aux critères : '+nf(v.length);
    $('rc_sum').innerHTML=['<span>Total <b>'+nf(c.n)+'</b></span>','<span>En exploitation <b>'+c['En exploitation']+'</b></span>','<span>En panne <b>'+c['En panne']+'</b></span>','<span>En stand-by <b>'+c['En stand-by']+'</b></span>','<span>Entreposés <b>'+c['Entreposé']+'</b></span>','<span>Disponibles <b>'+c['Disponible']+'</b></span>','<span>Non renseigné <b>'+c[NR]+'</b></span>'].join('');
-   $('rc_b').innerHTML=v.slice(0,shown).map(function(r){var x=cell(r);return'<tr><td>'+e2(r.fam)+'</td><td>'+e2(r.typ)+'</td><td>'+e2(r.code)+'</td><td>'+e2(r.des)+'</td><td>'+x.h+'</td><td>'+x.e+'</td></tr>'}).join('')||'<tr><td colspan="6">Aucun engin pour ces critères.</td></tr>';
-   $('rc_more').hidden=v.length<=shown;$('rc_bulk').hidden=!admin;
-   $('rc_adm').textContent=admin?' (vous pouvez les modifier ci-dessous)':' (lecture seule : seul l\'administrateur peut les modifier)'}
+   $('rc_bulk').hidden=!admin;
+   $('rc_adm').textContent=admin?' (pour les modifier : filtrez les engins, par exemple par code matériel, puis utilisez « Appliquer aux engins filtrés »)':' (lecture seule : seul l\'administrateur peut les modifier)'}
   function refresh(force){if(typeof E==='undefined'||!E||!E.length)return;
    try{var s=window.SES||(typeof SES!=='undefined'?SES:null);admin=!!s&&s.role==='admin'}catch(x){admin=false}
    var s2=E.length+'|'+E[0].u[0]+'|'+E[E.length-1].u[0]+'|'+E.reduce(function(a,e){return a+(e.u[6]||'').length+(e.o.c||'').length+(e.o.m||'').length},0)+'|'+admin+'|'+Object.keys(MAP).length+'|'+JSON.stringify(MAP).length;
@@ -68,13 +65,10 @@
   ['rc_f','rc_t','rc_h','rc_e'].forEach(function(i){$(i).addEventListener('change',function(){if(i==='rc_f')$('rc_t').value='';shown=200;fill();draw()})});
   ['rc_c','rc_d'].forEach(function(i){$(i).addEventListener('input',function(){shown=200;draw()})});
   $('rc_reset').onclick=function(){['rc_f','rc_t','rc_c','rc_d','rc_h','rc_e'].forEach(function(i){$(i).value=''});shown=200;fill();draw()};
-  $('rc_more').onclick=function(){shown+=400;draw()};
   async function put(k,patch){
    var cur=MAP[k]||{},nv=Object.assign({},cur,patch,{ts:Date.now()});
    try{var db=await window.claude.use('db');await db.collection('etats').doc(k).set(nv);MAP[k]=nv;sig='';$('rc_m').textContent='Enregistré.'}
    catch(e){$('rc_m').textContent="Enregistrement refusé : seul l'administrateur peut modifier."}}
-  $('rc_b').addEventListener('change',function(ev){var t=ev.target,k=t.getAttribute('data-k');if(!k)return;
-   put(k,t.getAttribute('data-w')==='h'?{chantier:t.value.trim()}:{etat:t.value}).then(function(){sig='';refresh(true)})});
   $('rc_apply').onclick=async function(){var v=view(),h=$('rc_bh').value.trim(),e=$('rc_be').value;if(!v.length||(!h&&!e)){$('rc_m').textContent='Renseignez un chantier et/ou un état.';return}
    if(!confirm('Appliquer à '+v.length+' engin(s) ?'))return;
    $('rc_m').textContent='Enregistrement…';var p={};if(h)p.chantier=h;if(e)p.etat=e;
